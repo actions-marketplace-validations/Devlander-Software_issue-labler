@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+* Prevent command injection from issue titles and bodies in `.github/workflows/auto-label-issues.yml` by passing event data through environment variables, and limit each job's `GITHUB_TOKEN` to the scopes it uses.
+
 ## [1.2.2](https://github.com/Devlander-Software/issue-labler/compare/v1.3.0...v1.2.2) (2025-07-14)
 
 

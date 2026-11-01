@@ -1,3 +1,7 @@
+# Project: issue-labler
+# File: .github/workflows/auto-label-issues.yml
+# LastEdited: 2026-11-01T15:10:00Z
+# Editor: Cursor Grok 4.7
 name: Setup Issue Templates and Labels
 
 on:
@@ -19,10 +23,16 @@ env:
   RATE_LIMIT_DELAY: ${{ vars.RATE_LIMIT_DELAY || '0.5' }}
   MAX_RETRIES: ${{ vars.MAX_RETRIES || '3' }}
 
+# Default token is read-only. Each job below sets only the scopes it uses.
+permissions:
+  contents: read
+
 jobs:
   # Job to create issue templates in the repository
   create_issue_templates:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     if: ${{ vars.CREATE_TEMPLATES != 'false' }}
     steps:
       - name: Checkout repository
@@ -53,6 +63,9 @@ jobs:
   # Job for creating labels in the repository
   create_labels:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     needs: create_issue_templates
     if: ${{ vars.CREATE_LABELS != 'false' }}
     steps:
@@ -277,6 +290,9 @@ jobs:
   # Job for file-based labeling of pull requests
   label-by-files:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     needs: create_labels
     if: ${{ vars.AUTO_LABEL_ISSUES != 'false' && github.event_name == 'pull_request' }}
     steps:
@@ -287,10 +303,10 @@ jobs:
 
       - name: Label by file changes
         run: |
-          echo "🔍 Analyzing file changes for PR #${{ github.event.pull_request.number }}"
+          echo "🔍 Analyzing file changes for PR #$PR_NUMBER"
           
           # Get the list of changed files
-          changed_files=$(git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }})
+          changed_files=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
           
           echo "📁 Changed files:"
           echo "$changed_files"
@@ -439,17 +455,22 @@ jobs:
           
           # Apply the labels
           if [[ ${#labels_to_add[@]} -gt 0 ]]; then
-            gh pr edit ${{ github.event.pull_request.number }} --add-label "${labels_to_add[@]}"
+            gh pr edit "$PR_NUMBER" --add-label "${labels_to_add[@]}"
             echo "✅ Successfully applied labels: ${labels_to_add[*]}"
           else
             echo "ℹ️ No file-based labels to apply"
           fi
         env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # Job for cleaning up orphaned labels (optional)
   cleanup_labels:
     runs-on: ubuntu-latest
+    permissions:
+      issues: read
     needs: create_labels
     if: github.event_name == 'repository_dispatch' && github.event.client_payload.action == 'cleanup'
     steps:
@@ -491,17 +512,26 @@ jobs:
   # Job for automatically applying labels to issues based on their content
   label-issue:
     runs-on: ubuntu-latest
+    permissions:
+      issues: write
     needs: create_labels
     if: ${{ vars.AUTO_LABEL_ISSUES != 'false' && github.event_name == 'issues' }}
     steps:
       - name: Parse and apply labels based on issue content
+        # 2026-11-01: Issue title and body are attacker-controlled.
+        # Keep them in env so the runner does not expand them inside the script.
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           labels_to_add=()
-          issue_body="${{ github.event.issue.body }}"
-          issue_title="${{ github.event.issue.title }}"
+          issue_body="$ISSUE_BODY"
+          issue_title="$ISSUE_TITLE"
           combined_text="$issue_title $issue_body"
 
-          echo "Analyzing issue: ${{ github.event.issue.number }}"
+          echo "Analyzing issue: $ISSUE_NUMBER"
           echo "Title: $issue_title"
 
           # First, check for checked checkboxes in the issue body
@@ -748,7 +778,7 @@ jobs:
 
           # Apply the labels
           if [[ ${#labels_to_add[@]} -gt 0 ]]; then
-            gh issue edit ${{ github.event.issue.number }} --add-label "${labels_to_add[@]}"
+            gh issue edit "$ISSUE_NUMBER" --add-label "${labels_to_add[@]}"
             echo "✅ Successfully applied labels: ${labels_to_add[*]}"
           else
             echo "ℹ️ No labels to apply"
