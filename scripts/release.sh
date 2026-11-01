@@ -67,9 +67,11 @@ if [ "$CURRENT_BRANCH" != "production" ]; then
 fi
 
 # Bump version
+# 2026-11-01: npm version runs the "version" lifecycle script and prints its
+# output. Ignore scripts and read the version from package.json.
 print_status "Bumping version in package.json..."
-NEW_VERSION=$(npm version $BUMP_TYPE --no-git-tag-version)
-NEW_VERSION=${NEW_VERSION#v}  # Remove 'v' prefix
+npm version "$BUMP_TYPE" --no-git-tag-version --ignore-scripts >/dev/null
+NEW_VERSION=$(node -p "require('./package.json').version")
 
 print_success "Version bumped to: $NEW_VERSION"
 
@@ -79,7 +81,7 @@ npx conventional-changelog -p angular -i CHANGELOG.md -s -r 0
 
 # Commit changes
 print_status "Committing changes..."
-git add package.json CHANGELOG.md
+git add package.json package-lock.json CHANGELOG.md
 git commit -m "chore(release): bump version to $NEW_VERSION"
 
 # Create and push tag
