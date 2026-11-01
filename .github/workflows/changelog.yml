@@ -29,8 +29,9 @@ jobs:
           VERSION=${GITHUB_REF#refs/tags/v}
           echo "Updating package.json to version $VERSION"
           
-          # Update package.json version
-          npm version $VERSION --no-git-tag-version
+          # 2026-11-01: The release commit already sets this version.
+          # Allow the same version and skip the version lifecycle script.
+          npm version "$VERSION" --no-git-tag-version --allow-same-version --ignore-scripts
           
           # Show the updated version
           echo "Updated package.json version:"

@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+* Allow the release workflows to continue when `package.json` is already at the tag version (`.github/workflows/release.yml`, `.github/workflows/changelog.yml`).
+
 ## [1.2.3](https://github.com/Devlander-Software/issue-labler/compare/v1.2.2...v1.2.3) (2026-11-01)
 
 
