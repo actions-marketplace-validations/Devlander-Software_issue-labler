@@ -1,6 +1,6 @@
 {
   "name": "@devlander-software/issue-labler",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "The most comprehensive GitHub Action for automatic issue labeling, story point detection, and professional issue templates",
   "main": "types/index.d.ts",
   "types": "types/index.d.ts",

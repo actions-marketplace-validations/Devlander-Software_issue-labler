@@ -1,8 +1,21 @@
-## [Unreleased]
+## [1.2.3](https://github.com/Devlander-Software/issue-labler/compare/v1.2.2...v1.2.3) (2026-11-01)
 
-### Fixed
 
-* Prevent command injection from issue titles and bodies in `.github/workflows/auto-label-issues.yml` by passing event data through environment variables, and limit each job's `GITHUB_TOKEN` to the scopes it uses.
+### Bug Fixes
+
+* update DATA_ANALYSIS.md links to point to production branch ([6a26111](https://github.com/Devlander-Software/issue-labler/commit/6a261115fff256cfc205433c670b7865208f292a))
+* **workflow:** stop shell injection from issue titles ([aa03715](https://github.com/Devlander-Software/issue-labler/commit/aa0371589196ccb3dd47db43ff1cd568d0f59b67))
+* **release:** read the bumped version from package.json so the release tag is valid (`scripts/release.sh`)
+
+
+### Features
+
+* add all social media links for DevLander ([b03681d](https://github.com/Devlander-Software/issue-labler/commit/b03681da1067d18fd751c0f806e4bbc77a6905d4))
+* add fixed header and footer with social media links ([7807c92](https://github.com/Devlander-Software/issue-labler/commit/7807c9283ff936fed50b69af6b48beb3702667aa))
+* add GitHub Pages deployment workflow ([08c115b](https://github.com/Devlander-Software/issue-labler/commit/08c115b35c8ef381532e43ba99339478538afc93))
+* add GitHub Sponsors support and sponsorship section to README ([de1cd88](https://github.com/Devlander-Software/issue-labler/commit/de1cd88af8dc5220d9236606b15014f19ab3bec0))
+
+
 
 ## [1.2.2](https://github.com/Devlander-Software/issue-labler/compare/v1.3.0...v1.2.2) (2025-07-14)
 
